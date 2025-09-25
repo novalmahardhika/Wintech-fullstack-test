@@ -51,7 +51,7 @@ npm install
 npm run start:dev
 ```
 
-2. Install Dependency & Run Backend Server:  
+3. Install Dependency & Run Backend Server:  
 ```bash
 cd frontend
 ```
