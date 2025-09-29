@@ -1,10 +1,6 @@
+import { ResponseAPI } from "@/types/api-type";
 import { ApplicationError } from "./error";
 
-export type ResponseAPI<T> = {
-  status: number
-  message: string
-  data: T
-}
 
 export async function fetcher<T>(url: string, init?: ResponseInit): Promise<ResponseAPI<T>> {
   try {
@@ -15,14 +11,16 @@ export async function fetcher<T>(url: string, init?: ResponseInit): Promise<Resp
       ...init
     });
 
+    const data: ResponseAPI<T> = await response.json()
+
     if (!response.ok) {
-      throw new ApplicationError("An unknown error occurred", response.status);
+      throw new ApplicationError(data.message, response.status);
     }
 
-    return response.json();
+    return data;
   } catch (error) {
     if (error instanceof ApplicationError) {
-      throw new ApplicationError(error.message, error.status);
+      throw error
     }
     if (error instanceof Error) {
       throw new ApplicationError(error.message, 500);

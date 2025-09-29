@@ -15,6 +15,7 @@ export class PictureService {
 
   async getAll(paginationDto: PaginationDto): Promise<PictureResponsePaginated> {
     const { limit = 10, offset = 0 } = paginationDto;
+    
     const data = await this.readFile();
     const total = data.images.length;
     const paginatedData = data.images.slice(offset, offset + limit);

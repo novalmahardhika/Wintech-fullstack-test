@@ -1,27 +1,86 @@
 'use client'
 
-import { useImage } from '@/hooks/use-image'
-import Image from 'next/image'
-import { useRouter } from 'next/navigation'
 import React from 'react'
+import { usePicture } from '@/hooks/use-picture'
+import { ListItemPictures } from '@/components/list-item-pictures'
+import { PaginationWithLinks } from '@/components/pagination-with-link'
+import { useSearchParams } from 'next/navigation'
+import { CircleX, LoaderCircle } from 'lucide-react'
+
 
 export default function PicturePage() {
-  const router = useRouter()
-  const { data } = useImage()
-  const items = data?.data.images || []
+  const searchParams = useSearchParams()
+  const page = parseInt(searchParams.get('page') || '1')
+  const pageSize = parseInt(searchParams.get('pageSize') || '8')
+  const { data: response, isLoading, isError } = usePicture({ page, limit: pageSize })
+
+
+  if (isLoading) {
+    return (
+      <div className='max-w-6xl mx-auto grid gap-4 my-10'>
+        <h1 className='text-2xl font-semibold text-center'>Picture Galery</h1>
+        <section className='flex justify-center items-center items-center py-20 gap-2'>
+          <LoaderCircle className='animate-spin' />
+          <p className='font-medium'>Loading...</p>
+        </section>
+        <PaginationWithLinks
+          page={page}
+          pageSize={pageSize}
+          totalCount={0}
+          navigationMode='router'
+        />
+      </div>
+    )
+  }
+
+  if (isError) {
+    return (
+      <div className='max-w-6xl mx-auto grid gap-4 my-10'>
+        <h1 className='text-2xl font-semibold text-center'>Picture Galery</h1>
+        <section className='flex justify-center items-center items-center py-20 gap-2 bg-red-100 text-red-500'>
+          <CircleX />
+          <p className='font-medium'>Something went wrong...</p>
+        </section>
+        <PaginationWithLinks
+          page={page}
+          pageSize={pageSize}
+          totalCount={0}
+          navigationMode='router'
+        />
+      </div>
+    )
+  }
+
+  if (!response || !response.data.data.length || response.data.data.length === 0) {
+    return (
+      <div className='max-w-6xl mx-auto grid gap-4 my-10'>
+        <h1 className='text-2xl font-semibold text-center'>Picture Galery</h1>
+        <section className='flex justify-center items-center items-center py-20 gap-2 bg-red-100 text-red-500'>
+          <CircleX />
+          <p className='font-medium'>Data is empty.</p>
+        </section>
+        <PaginationWithLinks
+          page={page}
+          pageSize={pageSize}
+          totalCount={0}
+          navigationMode='router'
+        />
+      </div>
+    )
+  }
+
+  const data = response.data
+
   return (
-    <div className='max-w-6xl mx-auto grid gap-4'>
+    <div className='max-w-6xl mx-auto grid gap-4 my-10'>
       <h1 className='text-2xl font-semibold text-center'>Picture Galery</h1>
-      <div className='grid grid-cols-4 gap-4'>{
-        items.map((item) => (
-          <div key={item.id} className='rounded relative h-64' onClick={() => router.push(item.url)}>
-            <Image src={item.url} alt={item.name} sizes='100%' fill className='h-full w-full z-0' />
-            <div className='duration-300 text-white gap-2 group hover:bg-black/50 z-50 absolute w-full h-full cursor-pointer flex flex-col text-center justify-center items-center'>
-              <h1 className='opacity-0 font-medium group-hover:opacity-100'>{item.name}</h1>
-              <p className='opacity-0  group-hover:opacity-100'>{item.url}</p>
-            </div>
-          </div>
-        ))}</div>
+      <ListItemPictures items={data.data || []} />
+      <PaginationWithLinks
+        page={page}
+        pageSize={pageSize}
+        totalCount={data.total || 0}
+        navigationMode='router'
+      />
     </div>
   )
 }
