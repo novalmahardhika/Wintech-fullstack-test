@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
-import { ImageModule } from './image/image.module';
+import { PictureModule } from './picture/picture.module';
 
 
 @Module({
-  imports: [ImageModule],
+  imports: [PictureModule],
   controllers: [],
   providers: [],
 })

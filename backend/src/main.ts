@@ -1,10 +1,11 @@
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './module/app.module';
+import { AppModule } from './modules/app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.enableCors();
   await app.listen(4000);
-  console.log(`Application is running on: ${await app.getUrl()}`);
+
+  console.log(`Application is running on: http://localhost:${4000}`);
 }
 bootstrap();
